@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Invoice</title>
+
+<style>
+@page { size:A4; margin:10mm; }
+
+body{
+    font-family: Arial;
+    margin:0;
+    background:#f4f6f8;
+}
+
+.invoice{
+    width:210mm;
+    margin:auto;
+    padding:12mm;
+    background:white;
+    box-sizing:border-box;
+}
+
+.header{
+    background:#3F51B5;;
+    color:white;
+    text-align:center;
+    padding:18px;
+}
+
+#logoPreview{
+    max-height:80px;
+    margin-bottom:8px;
+}
+
+.header input{
+    background:transparent;
+    border:none;
+    color:white;
+    text-align:center;
+    width:100%;
+}
+
+.row{
+    display:flex;
+    justify-content:space-between;
+    margin-top:15px;
+}
+
+.left,.right{width:48%;}
+
+input,textarea{
+    width:100%;
+    padding:6px;
+    border:none;
+    background:#f3f3f3;
+    box-sizing:border-box;
+}
+
+/* remove resize + keep lines */
+textarea{
+    resize:none;
+    overflow:hidden;
+    white-space:pre-wrap;
+}
+
+/* remove number arrows */
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button{
+    -webkit-appearance:none;
+    margin:0;
+}
+input[type=number]{ -moz-appearance:textfield; }
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:15px;
+    table-layout:fixed;
+}
+
+th,td{
+    border:1px solid #999;
+    padding:8px;
+    text-align:center;
+}
+
+th{
+    background:#3F51B5;;
+    color:white;
+}
+
+.addBtn{
+    background:#2e7d32;
+    color:white;
+    padding:8px 14px;
+    border:none;
+    cursor:pointer;
+}
+
+.delBtn{
+    background:#c62828;
+    color:white;
+    border:none;
+    padding:4px 8px;
+}
+
+/* GST ALIGN */
+.taxRow{
+    display:grid;
+    grid-template-columns: 110px 70px 1fr;
+    align-items:center;
+    gap:8px;
+    margin-bottom:8px;
+    font-size:14px;
+}
+
+.taxRow input{
+    width:60px;
+    text-align:center;
+}
+
+
+.totalBox{
+    background:#3F51B5;;
+    color:white;
+    padding:12px;
+    text-align:right;
+    font-size:18px;
+    font-weight:bold;
+    margin-top:10px;
+    margin-right: 100px;
+}
+
+.signature{
+    margin-top:40px;
+    text-align:right;
+    font-weight:bold;
+    margin-right: 150px;
+}
+
+.uploadBtn{margin:20px;}
+</style>
+</head>
+
+<body>
+
+<input type="file" id="logoUpload" class="uploadBtn" accept="image/*">
+
+<div id="invoice" class="invoice">
+
+<div class="header">
+<img id="logoPreview">
+<h2>JPS BAGS</h2>
+<input value="GSTIN: 33AVEPP9856A1ZI">
+</div>
+
+<h2>INVOICE</h2>
+
+<div class="row">
+<div class="left">
+<b>From:</b><br>
+<textarea rows="2" oninput="autoGrow(this)">Jps Bags
+Vinayaga gardenBilichi(P.O)
+Periyamathampalayam
+CBE-19
++91 80729 48824</textarea>
+</div>
+
+<div class="right">
+Invoice No: <input>
+Date: <input type="date"><br><br>
+<b>Bill To:</b>
+<textarea rows="2" oninput="autoGrow(this)"></textarea>
+</div>
+</div>
+
+<table>
+<tr>
+<th>Description</th>
+<th>Qty</th>
+<th>Price</th>
+<th>Total</th>
+<th class="actionCol">Action</th>
+</tr>
+<tbody id="rows"></tbody>
+</table>
+
+<button id="addBtn" class="addBtn" onclick="addRow()">Add Item Row</button>
+
+<div class="row">
+
+<div class="left">
+<b>Note:</b>
+<textarea rows="2" oninput="autoGrow(this)"></textarea>
+
+<br><br>
+
+<b>Payment Info:</b>
+<textarea rows="6" oninput="autoGrow(this)">Bank : Federal Bank
+Acc Name : Jps Bags
+Acc No : 21070200003877
+IFSC : FDRL0002107</textarea>
+</div>
+
+<div class="right">
+
+<div class="taxRow">
+<span>Amount</span>
+₹ <span id="amount">0</span>
+</div>
+
+<div class="taxRow">
+    <span>CGST %</span>
+    <input id="cgstRate" type="number" value="9" oninput="calc()">
+    <span>₹ <span id="cgst">0</span></span>
+</div>
+
+<div class="taxRow">
+    <span>SGST %</span>
+    <input id="sgstRate" type="number" value="9" oninput="calc()">
+    <span>₹ <span id="sgst">0</span></span>
+</div>
+
+
+<div class="totalBox">
+TOTAL ₹ <span id="grand">0</span>
+</div>
+
+<div class="signature">SIGNATURE</div>
+
+</div>
+</div>
+
+</div>
+
+<button onclick="downloadPDF()">Download PDF</button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<script>
+
+/* auto grow */
+function autoGrow(el){
+el.style.height="auto";
+el.style.height=el.scrollHeight+"px";
+}
+
+/* logo */
+logoUpload.onchange=e=>{
+const f=e.target.files[0];
+if(!f)return;
+const r=new FileReader();
+r.onload=ev=>logoPreview.src=ev.target.result;
+r.readAsDataURL(f);
+};
+
+/* rows */
+function addRow(){
+rows.innerHTML+=`
+<tr>
+<td><input></td>
+<td><input type="number" value="0" oninput="calc()"></td>
+<td><input type="number" value="0" oninput="calc()"></td>
+<td class="rowTotal">0</td>
+<td class="actionCol"><button class="delBtn" onclick="deleteRow(this)">X</button></td>
+</tr>`;
+}
+
+function deleteRow(btn){
+btn.closest("tr").remove();
+calc();
+}
+
+addRow();
+
+/* calc */
+function calc(){
+let subtotal=0;
+document.querySelectorAll("#rows tr").forEach(r=>{
+let q=r.children[1].children[0].value||0;
+let p=r.children[2].children[0].value||0;
+let t=q*p;
+r.children[3].innerText=t.toFixed(2);
+subtotal+=t;
+});
+let cg=subtotal*cgstRate.value/100;
+let sg=subtotal*sgstRate.value/100;
+amount.innerText=subtotal.toFixed(2);
+cgst.innerText=cg.toFixed(2);
+sgst.innerText=sg.toFixed(2);
+grand.innerText=(subtotal+cg+sg).toFixed(2);
+}
+
+/* preserve textarea line breaks in PDF */
+function convertTextareasForPDF(){
+document.querySelectorAll("textarea").forEach(t=>{
+const d=document.createElement("div");
+d.innerHTML=t.value.replace(/\n/g,"<br>");
+d.style.whiteSpace="pre-wrap";
+d.style.background="#f3f3f3";
+d.style.padding="6px";
+d.className="pdfText";
+t.style.display="none";
+t.after(d);
+});
+}
+
+function restoreTextareasAfterPDF(){
+document.querySelectorAll(".pdfText").forEach(d=>d.remove());
+document.querySelectorAll("textarea").forEach(t=>t.style.display="");
+}
+
+/* pdf */
+function downloadPDF(){
+
+convertTextareasForPDF();
+
+document.querySelectorAll(".actionCol").forEach(e=>e.style.display="none");
+addBtn.style.display="none";
+logoUpload.style.display="none";
+
+html2pdf().set({
+margin:10,
+filename:"invoice.pdf",
+html2canvas:{scale:2},
+jsPDF:{unit:'mm',format:'a4'}
+}).from(invoice).save().then(()=>{
+restoreTextareasAfterPDF();
+document.querySelectorAll(".actionCol").forEach(e=>e.style.display="");
+addBtn.style.display="";
+logoUpload.style.display="";
+});
+}
+
+</script>
+
+</body>
+</html>

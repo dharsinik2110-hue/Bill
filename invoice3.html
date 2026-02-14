@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Invoice</title>
+
+<style>
+@page { size:A4; margin:10mm; }
+
+body{
+  margin:0;
+  background:#4b240f;
+  font-family: Arial, sans-serif;
+}
+
+.invoice{
+  width:210mm;
+  min-height:297mm;
+  margin:auto;
+  background:#efe9e2;
+  border:12px solid #4b240f;
+  box-sizing:border-box;
+  padding:18mm;
+}
+
+/* HEADER */
+.top{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+}
+
+.title{
+  font-size:48px;
+  font-weight:bold;
+  letter-spacing:2px;
+}
+
+.logo{
+  text-align:center;
+  font-size:14px;
+  font-weight:bold;
+}
+
+/* INFO BLOCK */
+.info{
+  display:flex;
+  justify-content:space-between;
+  margin-top:10px;
+  font-size:14px;
+}
+
+/* TABLE */
+table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:25px;
+}
+
+th{
+  background:#4b240f;
+  color:white;
+  padding:10px;
+  font-size:14px;
+  text-align:left;
+}
+
+td{
+  border:2px solid #4b240f;
+  padding:12px;
+  height:38px;
+  font-size:14px;
+}
+
+.right{text-align:right}
+
+/* TOTAL AREA */
+.total-row td{
+  height:32px;
+}
+
+/* FOOTER */
+.bottom{
+  display:flex;
+  justify-content:space-between;
+  margin-top:40px;
+  font-size:14px;
+}
+
+.sign{
+  text-align:center;
+  width:220px;
+}
+
+.sign-line{
+  border-top:2px solid #4b240f;
+  margin-top:40px;
+  padding-top:6px;
+}
+
+/* editable highlight */
+[contenteditable]:focus{
+  outline:none;
+  background:#fff6c9;
+}
+
+/* print button */
+.controls{
+  text-align:center;
+  margin:20px;
+}
+
+button{
+  padding:10px 18px;
+  font-size:14px;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="controls">
+  <button onclick="window.print()">Print / Save PDF</button>
+</div>
+
+<div class="invoice">
+
+  <!-- HEADER -->
+  <div class="top">
+    <div class="title">INVOICE</div>
+
+    <div class="logo" contenteditable>
+      ☕ LOGO<br>
+      YOUR SHOP
+    </div>
+  </div>
+
+  <!-- INFO -->
+  <div class="info">
+    <div contenteditable>
+      <strong>Billed to:</strong> Customer Name<br>
+      Phone: 0000000000<br>
+      Email: name@email.com
+    </div>
+
+    <div contenteditable>
+      Date : 12/07/2026<br>
+      Invoice No : 123456
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <table>
+    <thead>
+      <tr>
+        <th width="40%">DESCRIPTION</th>
+        <th width="20%">PRICE</th>
+        <th width="15%">QTY.</th>
+        <th width="25%">AMOUNT</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr>
+        <td contenteditable>Product Name</td>
+        <td contenteditable class="right">100</td>
+        <td contenteditable class="right">1</td>
+        <td contenteditable class="right">100</td>
+      </tr>
+
+      <tr>
+        <td contenteditable></td>
+        <td contenteditable class="right"></td>
+        <td contenteditable class="right"></td>
+        <td contenteditable class="right"></td>
+      </tr>
+
+      <tr>
+        <td contenteditable></td>
+        <td contenteditable class="right"></td>
+        <td contenteditable class="right"></td>
+        <td contenteditable class="right"></td>
+      </tr>
+
+      <!-- TAX -->
+      <tr class="total-row">
+        <td colspan="2"></td>
+        <td><strong>Tax</strong></td>
+        <td contenteditable class="right">0</td>
+      </tr>
+
+      <!-- GRAND TOTAL -->
+      <tr class="total-row">
+        <td colspan="2"></td>
+        <td><strong>Grand Total</strong></td>
+        <td contenteditable class="right"><strong>100</strong></td>
+      </tr>
+
+    </tbody>
+  </table>
+
+  <!-- FOOTER -->
+  <div class="bottom">
+    <div contenteditable>
+      <strong>Term and Conditions:</strong><br>
+      Lorem ipsum dolor sit amet,<br>
+      consectetur adipiscing elit.
+    </div>
+
+    <div class="sign">
+      <div class="sign-line"></div>
+      <strong>SIGNATURE</strong>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>
